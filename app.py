@@ -33,47 +33,6 @@ def load_embedder():
         model_kwargs={"device": "cpu"},
     )
 
-# def process_input(input_type, input_data):
-
-#     if input_type == "Link":
-#         docs = WebBaseLoader(input_data).load()
-#         raw_text = [d.page_content for d in docs]
-
-#     elif input_type == "PDF":
-#         pdf = PdfReader(input_data)
-#         text = "".join(page.extract_text() or "" for page in pdf.pages)
-#         raw_text = [text]
-
-#     elif input_type == "Text":
-#         raw_text = [input_data]
-
-#     elif input_type == "DOCX":
-#         doc = Document(input_data)
-#         raw_text = ["\n".join(p.text for p in doc.paragraphs)]
-
-#     elif input_type == "TXT":
-#         raw_text = [input_data.read().decode("utf-8")]
-
-#     splitter = CharacterTextSplitter(chunk_size=800, chunk_overlap=100)
-#     chunks = []
-#     for txt in raw_text:
-#         chunks.extend(splitter.split_text(txt))
-
-#     embedder = load_embedder()
-
-#     vec = embedder.embed_query("hello")
-#     dim = len(vec)
-#     index = faiss.IndexFlatL2(dim)
-
-#     vectorstore = FAISS(
-#         embedding_function=embedder.embed_query,
-#         index=index,
-#         docstore=InMemoryDocstore(),
-#         index_to_docstore_id={}
-#     )
-
-#     vectorstore.add_texts(chunks)
-#     return vectorstore
 
 def process_input(input_type, input_data):
 
@@ -123,17 +82,9 @@ def process_input(input_type, input_data):
     return vectorstore
 
 
-# ----------------------------------------------------------
+# # ----------------------------------------------------------
 # RAG ANSWERING (MODIFIED TO RETURN ONLY CONTENT)
-# ----------------------------------------------------------
 
-# @st.cache_resource
-# def load_llm():
-#     return ChatGroq(
-#         model="llama-3.1-8b-instant",
-#         groq_api_key=st.secrets["groq_api_key"],
-#         temperature=0.2
-#     )
 @st.cache_resource
 def load_llm():
     return ChatGroq(
@@ -147,12 +98,12 @@ def answer_question(vectorstore, query):
 
     retriever = vectorstore.as_retriever(
         search_type="mmr",
-        search_kwargs={"k": 5, "fetch_k": 30}  # ← fetch more candidates
+        search_kwargs={"k": 5, "fetch_k": 30}  
     )
 
     def format_docs(docs):
         combined = "\n\n".join(doc.page_content for doc in docs)
-        return combined[:4000]  # ← safe cap for Groq
+        return combined[:4000]  
 
     prompt = PromptTemplate.from_template("""
 Use the following context to answer the question.
@@ -215,4 +166,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
